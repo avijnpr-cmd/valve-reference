@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avinash Dubey Valve Reference</title>
+    <style>
+        :root {
+            --color-primary: #1680a0;
+            --color-primary-hover: #126b8b;
+            --color-bg: #f5f5f5;
+            --color-surface: #ffffff;
+            --color-text: #222;
+            --color-text-secondary: #666;
+            --color-border: #ddd;
+            --color-success: #28a745;
+            --color-warning: #ffc107;
+            --color-info: #17a2b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            color: white;
+            padding: 30px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        header h1 { font-size: 28px; margin-bottom: 5px; }
+        header p { font-size: 14px; opacity: 0.9; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .filter-section {
+            background: var(--color-surface);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group { display: flex; flex-direction: column; }
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--color-text);
+        }
+        select, input {
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(22, 128, 160, 0.1);
+        }
+        .button-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        button {
+            padding: 10px 20px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+        }
+        button:active { transform: translateY(0); }
+        button.secondary { background: #6c757d; }
+        button.secondary:hover { background: #5a6268; }
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 2px solid var(--color-border);
+        }
+        .results-count { font-weight: 600; color: var(--color-primary); }
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--color-surface);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f9f9f9;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--color-primary);
+            font-size: 13px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--color-border);
+            cursor: pointer;
+            user-select: none;
+        }
+        th:hover { background: #f0f0f0; }
+        td {
+            padding: 14px 15px;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 14px;
+        }
+        tr:hover { background: #f9f9f9; }
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .type-ball { background: #d4edff; color: #0056b3; }
+        .type-gate { background: #fff3cd; color: #856404; }
+        .type-globe { background: #d1ecf1; color: #0c5460; }
+        .type-check { background: #d4edda; color: #155724; }
+        .details-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            background: var(--color-info);
+            cursor: pointer;
+        }
+        .details-btn:hover { background: #138496; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 900px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 15px;
+        }
+        .modal-header h2 { color: var(--color-primary); font-size: 22px; }
+        .close-btn {
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-btn:hover { color: var(--color-text); }
+        .comparison-table { width: 100%; margin-top: 20px; }
+        .comparison-table td { padding: 12px; }
+        .comparison-table .label { font-weight: 600; background: #f9f9f9; width: 30%; }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--color-text-secondary);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--color-surface);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--color-primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .stat-value { font-size: 24px; font-weight: bold; color: var(--color-primary); }
+        .stat-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        @media (max-width: 768px) {
+            header h1 { font-size: 22px; }
+            .filter-grid { grid-template-columns: 1fr; }
+            table { font-size: 12px; }
+            th, td { padding: 10px; }
+            .details-btn { display: block; width: 100%; margin-right: 0; margin-bottom: 5px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏭 Avinash Dubey Valve Reference</h1>
+        <p>Pressure Class • Size • Dimensions • Weight Data</p>
+    </header>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalValves">0</div>
+                <div class="stat-label">Total Valves</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uniqueTypes">0</div>
+                <div class="stat-label">Valve Types</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uniqueSizes">0</div>
+                <div class="stat-label">Unique Sizes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="classCount">0</div>
+                <div class="stat-label">Pressure Classes</div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="filterType">Valve Type</label>
+                    <select id="filterType">
+                        <option value="">All Types</option>
+                        <option value="Ball">Ball</option>
+                        <option value="Gate">Gate</option>
+                        <option value="Globe">Globe</option>
+                        <option value="Check">Check</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterSize">Size (DN)</label>
+                    <select id="filterSize">
+                        <option value="">All Sizes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterClass">Pressure Class</label>
+                    <select id="filterClass">
+                        <option value="">All Classes</option>
+                        <option value="150">Class 150</option>
+                        <option value="300">Class 300</option>
+                        <option value="600">Class 600</option>
+                        <option value="900">Class 900</option>
+                        <option value="1500">Class 1500</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="searchBox">Search by Size (NPS)</label>
+                    <input type="text" id="searchBox" placeholder="e.g., 2, 1.5, 6">
+                </div>
+            </div>
+            <div class="button-group">
+                <button onclick="filterData()">🔍 Search</button>
+                <button class="secondary" onclick="resetFilters()">↺ Reset</button>
+                <button class="secondary" onclick="downloadCSV()">📥 Export CSV</button>
+            </div>
+        </div>
+
+        <div class="results-info">
+            <span class="results-count">Results: <strong id="resultCount">0</strong> valves</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="resultsTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0)">Type</th>
+                        <th onclick="sortTable(1)">DN (Size)</th>
+                        <th onclick="sortTable(2)">NPS</th>
+                        <th onclick="sortTable(3)">Class</th>
+                        <th onclick="sortTable(4)">Dim A (mm)</th>
+                        <th onclick="sortTable(5)">Dim B (mm)</th>
+                        <th onclick="sortTable(6)">Dim C (mm)</th>
+                        <th onclick="sortTable(7)">Weight (kg)</th>
+                        <th onclick="sortTable(8)">End Connection</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div id="noResults" class="no-results" style="display:none;">
+                No valves found matching your criteria.
+            </div>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Valve Details</h2>
+                <button class="close-btn" onclick="closeModal('detailsModal')">&times;</button>
+            </div>
+            <div id="detailsBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const valveData = [
+            {type: "Ball", bore: "Regular", size_dn: 15, size_nps: "1/2", class: 150, dim_a: 108, dim_b: 90, dim_c: 13, weight: 1, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 20, size_nps: "3/4", class: 150, dim_a: 117, dim_b: 100, dim_c: 19, weight: 1, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 25, size_nps: "1", class: 150, dim_a: 127, dim_b: 110, dim_c: 25, weight: 2, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 40, size_nps: "1.5", class: 150, dim_a: 165, dim_b: 125, dim_c: 38, weight: 4, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 50, size_nps: "2", class: 150, dim_a: 178, dim_b: 150, dim_c: 51, weight: 6.5, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 65, size_nps: "2.5", class: 150, dim_a: 190, dim_b: 180, dim_c: 64, weight: 11, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 80, size_nps: "3", class: 150, dim_a: 203, dim_b: 190, dim_c: 76, weight: 15.5, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 100, size_nps: "4", class: 150, dim_a: 229, dim_b: 230, dim_c: 102, weight: 25, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Ball", bore: "Regular", size_dn: 150, size_nps: "6", class: 150, dim_a: 267, dim_b: 280, dim_c: 152, weight: 40, end_connection: "Flanged", standard: "ISO 17292"},
+            {type: "Gate", bore: "Full", size_dn: 50, size_nps: "2", class: 150, dim_a: 178, dim_b: 376, dim_c: 51, weight: 21, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 65, size_nps: "2.5", class: 150, dim_a: 212, dim_b: 480, dim_c: 64, weight: 32, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 80, size_nps: "3", class: 150, dim_a: 203, dim_b: 480, dim_c: 76, weight: 35, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 100, size_nps: "4", class: 150, dim_a: 229, dim_b: 584, dim_c: 102, weight: 53, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 150, size_nps: "6", class: 150, dim_a: 267, dim_b: 790, dim_c: 152, weight: 87, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 200, size_nps: "8", class: 150, dim_a: 292, dim_b: 996, dim_c: 203, weight: 139, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 50, size_nps: "2", class: 300, dim_a: 216, dim_b: 399, dim_c: 51, weight: 25, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 65, size_nps: "2.5", class: 300, dim_a: 241, dim_b: 505, dim_c: 64, weight: 48, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 80, size_nps: "3", class: 300, dim_a: 283, dim_b: 505, dim_c: 76, weight: 53, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 100, size_nps: "4", class: 300, dim_a: 305, dim_b: 604, dim_c: 102, weight: 78, end_connection: "Flanged", standard: "API 600"},
+            {type: "Gate", bore: "Full", size_dn: 150, size_nps: "6", class: 300, dim_a: 403, dim_b: 850, dim_c: 152, weight: 158, end_connection: "Flanged", standard: "API 600"},
+            {type: "Globe", bore: "Full", size_dn: 50, size_nps: "2", class: 150, dim_a: 178, dim_b: 355, dim_c: 51, weight: 13, end_connection: "Flanged", standard: "API 600"},
+            {type: "Globe", bore: "Full", size_dn: 65, size_nps: "2.5", class: 150, dim_a: 190, dim_b: 421, dim_c: 64, weight: 21, end_connection: "Flanged", standard: "API 600"},
+            {type: "Globe", bore: "Full", size_dn: 80, size_nps: "3", class: 150, dim_a: 203, dim_b: 575, dim_c: 76, weight: 35, end_connection: "Flanged", standard: "API 600"},
+            {type: "Globe", bore: "Full", size_dn: 100, size_nps: "4", class: 150, dim_a: 229, dim_b: 680, dim_c: 102, weight: 53, end_connection: "Flanged", standard: "API 600"},
+            {type: "Check", bore: "Swing", size_dn: 50, size_nps: "2", class: 150, dim_a: 203, dim_b: 165, dim_c: null, weight: 13, end_connection: "Flanged", standard: "API 600"},
+            {type: "Check", bore: "Swing", size_dn: 65, size_nps: "2.5", class: 150, dim_a: 216, dim_b: 181, dim_c: null, weight: 24, end_connection: "Flanged", standard: "API 600"},
+            {type: "Check", bore: "Swing", size_dn: 80, size_nps: "3", class: 150, dim_a: 241, dim_b: 190, dim_c: null, weight: 34, end_connection: "Flanged", standard: "API 600"},
+            {type: "Check", bore: "Swing", size_dn: 100, size_nps: "4", class: 150, dim_a: 292, dim_b: 213, dim_c: null, weight: 49, end_connection: "Flanged", standard: "API 600"},
+            {type: "Check", bore: "Swing", size_dn: 150, size_nps: "6", class: 150, dim_a: 356, dim_b: 273, dim_c: null, weight: 88, end_connection: "Flanged", standard: "API 600"}
+        ];
+
+        let filteredData = [...valveData];
+
+        function initializeFilters() {
+            const sizes = [...new Set(valveData.map(v => v.size_dn))].sort((a,b) => a-b);
+            const sizeSelect = document.getElementById('filterSize');
+            sizes.forEach(size => {
+                const option = document.createElement('option');
+                option.value = size;
+                option.textContent = `DN ${size}`;
+                sizeSelect.appendChild(option);
+            });
+            updateStats();
+            displayTable(valveData);
+        }
+
+        function updateStats() {
+            document.getElementById('totalValves').textContent = valveData.length;
+            document.getElementById('uniqueTypes').textContent = [...new Set(valveData.map(v => v.type))].length;
+            document.getElementById('uniqueSizes').textContent = [...new Set(valveData.map(v => v.size_dn))].length;
+            document.getElementById('classCount').textContent = [...new Set(valveData.map(v => v.class))].length;
+        }
+
+        function filterData() {
+            const type = document.getElementById('filterType').value;
+            const size = document.getElementById('filterSize').value;
+            const pressureClass = document.getElementById('filterClass').value;
+            const search = document.getElementById('searchBox').value.toLowerCase();
+
+            filteredData = valveData.filter(valve => {
+                const matchType = !type || valve.type === type;
+                const matchSize = !size || valve.size_dn == size;
+                const matchClass = !pressureClass || valve.class == pressureClass;
+                const matchSearch = !search || valve.size_nps.includes(search) || valve.size_dn.toString().includes(search);
+                return matchType && matchSize && matchClass && matchSearch;
+            });
+            displayTable(filteredData);
+        }
+
+        function displayTable(data) {
+            const tbody = document.getElementById('tableBody');
+            const noResults = document.getElementById('noResults');
+            const resultCount = document.getElementById('resultCount');
+
+            tbody.innerHTML = '';
+            resultCount.textContent = data.length;
+
+            if (data.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+            data.forEach((valve, idx) => {
+                const row = document.createElement('tr');
+                const typeBadge = `<span class="type-badge type-${valve.type.toLowerCase()}">${valve.type}</span>`;
+                row.innerHTML = `
+                    <td>${typeBadge}</td>
+                    <td><strong>DN ${valve.size_dn}</strong></td>
+                    <td>${valve.size_nps}</td>
+                    <td><strong>Class ${valve.class}</strong></td>
+                    <td>${valve.dim_a}</td>
+                    <td>${valve.dim_b}</td>
+                    <td>${valve.dim_c !== null ? valve.dim_c : '—'}</td>
+                    <td><strong>${valve.weight}</strong></td>
+                    <td>${valve.end_connection}</td>
+                    <td><button class="details-btn" onclick="showDetails(${idx})">Details</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showDetails(idx) {
+            const valve = filteredData[idx];
+            const modal = document.getElementById('detailsModal');
+            const body = document.getElementById('detailsBody');
+
+            body.innerHTML = `
+                <table class="comparison-table">
+                    <tr><td class="label">Valve Type</td><td><strong>${valve.type}</strong></td></tr>
+                    <tr><td class="label">Bore Type</td><td>${valve.bore}</td></tr>
+                    <tr><td class="label">Size (DN)</td><td>DN ${valve.size_dn}</td></tr>
+                    <tr><td class="label">Size (NPS)</td><td>${valve.size_nps} inch</td></tr>
+                    <tr><td class="label">Pressure Class</td><td><strong>Class ${valve.class}</strong></td></tr>
+                    <tr><td class="label">Dimension A (mm)</td><td><strong>${valve.dim_a}</strong></td></tr>
+                    <tr><td class="label">Dimension B (mm)</td><td><strong>${valve.dim_b}</strong></td></tr>
+                    <tr><td class="label">Dimension C (mm)</td><td>${valve.dim_c !== null ? valve.dim_c : 'N/A'}</td></tr>
+                    <tr><td class="label">Weight (kg)</td><td><strong>${valve.weight}</strong></td></tr>
+                    <tr><td class="label">End Connection</td><td>${valve.end_connection}</td></tr>
+                    <tr><td class="label">Standard</td><td>${valve.standard}</td></tr>
+                </table>
+            `;
+            modal.classList.add('show');
+        }
+
+        function resetFilters() {
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterSize').value = '';
+            document.getElementById('filterClass').value = '';
+            document.getElementById('searchBox').value = '';
+            filteredData = [...valveData];
+            displayTable(valveData);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function sortTable(columnIdx) {
+            const column = ['type', 'size_dn', 'size_nps', 'class', 'dim_a', 'dim_b', 'dim_c', 'weight', 'end_connection'][columnIdx];
+            filteredData.sort((a, b) => {
+                if (a[column] < b[column]) return -1;
+                if (a[column] > b[column]) return 1;
+                return 0;
+            });
+            displayTable(filteredData);
+        }
+
+        function downloadCSV() {
+            let csv = 'Type,DN,NPS,Class,Dim A,Dim B,Dim C,Weight,End Connection,Standard\n';
+            filteredData.forEach(valve => {
+                csv += `${valve.type},DN ${valve.size_dn},${valve.size_nps},Class ${valve.class},${valve.dim_a},${valve.dim_b},${valve.dim_c || 'N/A'},${valve.weight},${valve.end_connection},${valve.standard}\n`;
+            });
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Avinash-Valve-Reference-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        window.onclick = function(event) {
+            const detailsModal = document.getElementById('detailsModal');
+            if (event.target === detailsModal) detailsModal.classList.remove('show');
+        }
+
+        window.addEventListener('DOMContentLoaded', initializeFilters);
+    </script>
+</body>
+</html>
